@@ -1,0 +1,248 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Graph My Love</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Parisienne&family=Quicksand:wght@500;700&display=swap">
+<style>
+/* Layout: a pink dashed-border paper card holding four graph panels (equation + axes), a sticky keypad under it, and a love note once LOVE is spelled. */
+:root{
+  --bg1:#fff3f6; --bg2:#ffdfe8;
+  --paper:#fffaf5; --edge:#f8b4c8;
+  --ink:#4a2433; --ink-soft:#8c5a6d; --axis:#3a1d2a;
+  --marker:#d8234b; --hi:#ff9db8; --glow:#ff7a9c;
+  --key:#fff; --key-ink:#4a2433; --keybar:#ffe9ef;
+  --btn:#e63e66; --btn-ink:#fff; --card-shadow:rgba(150,40,80,.22);
+  --f-script:'Parisienne','Snell Roundhand','Brush Script MT',cursive;
+  --f-hand:'Caveat','Segoe Print','Bradley Hand',cursive;
+  --f-ui:'Quicksand',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg1:#1f0e18; --bg2:#33132a; --paper:#2f1624; --edge:#7d2f50;
+    --ink:#fbe3ea; --ink-soft:#d3a3b4; --axis:#f1d2dc;
+    --marker:#ff5c85; --hi:#a8325a; --glow:#ff8fb0;
+    --key:#43212f; --key-ink:#fbe3ea; --keybar:#2a1220;
+    --btn:#ff5c85; --btn-ink:#2a0b16; --card-shadow:rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg1:#1f0e18; --bg2:#33132a; --paper:#2f1624; --edge:#7d2f50;
+  --ink:#fbe3ea; --ink-soft:#d3a3b4; --axis:#f1d2dc;
+  --marker:#ff5c85; --hi:#a8325a; --glow:#ff8fb0;
+  --key:#43212f; --key-ink:#fbe3ea; --keybar:#2a1220;
+  --btn:#ff5c85; --btn-ink:#2a0b16; --card-shadow:rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--f-ui);
+  background:var(--bg1) linear-gradient(170deg,var(--bg1),var(--bg2)) fixed;
+  padding-top:clamp(18px,4vw,36px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:hidden}
+.floaty{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.floaty svg{position:absolute;bottom:-60px;fill:var(--glow);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0) rotate(-8deg);opacity:0}10%{opacity:.35}90%{opacity:.25}100%{transform:translate(var(--sway),-115vh) rotate(10deg);opacity:0}}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.eyebrow{font-family:var(--f-hand);font-size:clamp(20px,3.4vw,26px);color:var(--ink-soft);margin:0}
+h1{font-family:var(--f-script);font-weight:400;font-size:clamp(44px,9vw,76px);line-height:1.05;margin:0;color:var(--marker);text-wrap:balance}
+.how{max-width:46ch;margin:4px 0 0;font-size:clamp(14px,2.3vw,16px);line-height:1.55;color:var(--ink-soft);text-wrap:balance}
+.how b{color:var(--ink)}
+
+.card{position:relative;background:var(--paper);border:14px solid var(--edge);border-radius:10px;padding:clamp(10px,2.5vw,24px);
+  box-shadow:0 18px 40px -16px var(--card-shadow),0 2px 6px var(--card-shadow)}
+.card::before{content:"";position:absolute;inset:-8px;border:2px dashed var(--glow);border-radius:6px;opacity:.8;pointer-events:none}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .35  0 0 0 0 .35  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.panels{position:relative;z-index:1;display:grid;gap:10px;grid-template-columns:1fr}
+.panel{display:grid;grid-template-columns:1fr minmax(110px,38%);align-items:center;gap:8px;padding:8px 10px;border-radius:14px;border:2px dashed transparent;transition:border-color .3s,background .3s;opacity:.62}
+.panel.active{border-color:var(--glow);background:color-mix(in srgb,var(--glow) 10%,transparent);opacity:1}
+.panel.solved{opacity:1}
+.meta{display:flex;flex-direction:column;gap:6px;min-width:0}
+.badge{font-family:var(--f-ui);font-weight:700;font-size:12px;color:var(--ink-soft);letter-spacing:.06em}
+.eq{font-family:var(--f-hand);font-weight:700;font-size:clamp(28px,6.4vw,38px);line-height:1.15;color:var(--ink);display:flex;flex-wrap:wrap;align-items:baseline;gap:0 2px;min-height:1.2em}
+.tok{display:inline-block;transition:color .2s,transform .2s}
+.tok.ghost{color:var(--ink-soft);opacity:.38}
+.tok.next{color:var(--marker);opacity:.9;animation:blink 1s ease-in-out infinite}
+.tok.done{color:var(--ink)}
+.tok.op{margin-inline:.14em}
+@keyframes blink{50%{opacity:.4}}
+.note-d{font-family:var(--f-ui);font-size:12px;color:var(--ink-soft);margin:0}
+.graph{width:100%;aspect-ratio:1;display:block}
+.axis{stroke:var(--axis);stroke-width:1.6;stroke-linecap:round;fill:none}
+.tick{stroke:var(--axis);stroke-width:1;opacity:.45}
+.arrow{fill:var(--axis)}
+.q{font-family:var(--f-hand);font-weight:700;font-size:80px;fill:var(--glow);opacity:.4;text-anchor:middle;dominant-baseline:central;transition:opacity .4s}
+.hi,.line{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.hi{stroke:var(--hi);stroke-width:15;opacity:.55}
+.line{stroke:var(--marker);stroke-width:4.5}
+.solved .hi,.solved .line{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s ease}
+.solved .q{opacity:0}
+.letter{font-family:var(--f-script);font-size:34px;color:var(--marker);height:0;opacity:0;transition:opacity .5s .9s}
+.solved .letter{opacity:1;height:auto}
+
+.keybar{position:sticky;bottom:0;z-index:3;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));
+  background:color-mix(in srgb,var(--keybar) 92%,transparent);backdrop-filter:blur(8px);border-top:2px solid var(--edge);display:flex;flex-direction:column;gap:8px;align-items:center}
+.keyhint{margin:0;font-size:14px;font-weight:700;color:var(--ink-soft);text-align:center}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:100%;max-width:420px}
+.key{font-family:var(--f-hand);font-weight:700;font-size:27px;line-height:1;padding:8px 0;border-radius:12px;border:2px solid var(--edge);background:var(--key);color:var(--key-ink);cursor:pointer;min-height:46px;transition:transform .1s,background .2s,border-color .2s}
+.key:active{transform:scale(.93)}
+.key.hint{border-color:var(--marker);background:color-mix(in srgb,var(--glow) 28%,var(--key));animation:glow 1s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--glow) 45%,transparent)}}
+.key.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-5px)}50%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+.key:focus-visible,button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.tools{display:flex;gap:10px}
+button.pill{font:inherit;font-weight:700;font-size:14px;padding:8px 16px;border-radius:99px;border:2px solid var(--btn);cursor:pointer;background:transparent;color:var(--btn)}
+button.pill.main{background:var(--btn);color:var(--btn-ink)}
+button.pill:disabled{opacity:.4;cursor:default}
+
+.note{display:none;text-align:center;flex-direction:column;align-items:center;gap:10px;padding:26px clamp(16px,4vw,36px);border-radius:18px;background:color-mix(in srgb,var(--paper) 88%,var(--glow));box-shadow:0 10px 30px -14px var(--card-shadow);animation:pop .7s cubic-bezier(.3,1.4,.5,1) both}
+.note.show{display:flex}
+@keyframes pop{from{transform:translateY(8px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.note h2{font-family:var(--f-script);font-weight:400;font-size:clamp(46px,10vw,84px);line-height:1;margin:0;color:var(--marker)}
+.note .sum{font-family:var(--f-hand);font-weight:700;font-size:clamp(22px,4.5vw,30px);margin:0;color:var(--ink-soft)}
+.note p.msg{margin:0;max-width:40ch;line-height:1.6;color:var(--ink);font-size:clamp(15px,2.5vw,18px);text-wrap:balance}
+.confetti{position:fixed;pointer-events:none;z-index:6;fill:var(--marker);will-change:transform,opacity}
+.spacer{height:4px}
+@media (min-width:820px){
+  .panels{grid-template-columns:repeat(4,1fr)}
+  .panel{grid-template-columns:1fr;grid-template-rows:auto auto;padding:12px;align-items:start}
+  .panel .gwrap{order:-1}
+  .meta{align-items:center;text-align:center}
+  .eq{justify-content:center;flex-wrap:nowrap;white-space:nowrap;font-size:clamp(24px,2.7vw,32px)}
+}
+@media (prefers-reduced-motion:reduce){.floaty svg{animation:none;opacity:.15;bottom:auto}.tok.next,.key.hint{animation:none}.note{animation:none}.solved .hi,.solved .line{transition:none}}
+</style>
+
+<div class="floaty" id="floaty" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol></svg>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">four equations, four letters</p>
+    <h1>Graph my love</h1>
+    <p class="how">Type each equation with the keys below. Press the <b>glowing key</b> each time and the graph will draw a letter for you. A wrong key does nothing, so you can't go wrong.</p>
+  </header>
+
+  <div class="card"><div class="panels" id="panels"></div></div>
+
+  <section class="note" id="note">
+    <h2 id="noteH">LOVE</h2>
+    <p class="sum" id="sum"></p>
+    <p class="msg" id="msg"></p>
+    <div class="tools"><button class="pill main" id="again">Draw it again</button></div>
+  </section>
+
+  <div class="keybar" id="keybar">
+    <p class="keyhint" id="keyhint"></p>
+    <div class="keys" id="keys"></div>
+    <div class="tools"><button class="pill" id="help">Type it for me</button></div>
+  </div>
+</div>
+
+<script>
+/* ===== Make it yours ===== */
+const SUMMARY = "L + O + V + E = you";
+const MESSAGE = "Some problems have a clean answer. This one is you. I love you.";
+/* ======================== */
+
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const f2=n=>Math.round(n*100)/100;
+
+/* Each equation: what she types, the window of the graph, and the stroke that draws the letter. */
+const EQS=[
+ {tok:['y','=','1','/','x'],note:'drawn for x > 0',letter:'L',cx:2,cy:2,h:3.3,
+  draw:(X,Y)=>{let d='';for(let x=.2;x<=5.02;x+=.06)d+=(d?'L':'M')+f2(X(x))+','+f2(Y(1/x));return d}},
+ {tok:['x','²','+','y','²','=','4'],note:'a circle of radius 2',letter:'O',cx:0,cy:0,h:3,
+  draw:(X,Y)=>{const r=X(2)-X(0);return `M${f2(X(2))},${f2(Y(0))} A${f2(r)},${f2(r)} 0 1 1 ${f2(X(-2))},${f2(Y(0))} A${f2(r)},${f2(r)} 0 1 1 ${f2(X(2))},${f2(Y(0))}`}},
+ {tok:['y','=','2','|','x','|'],note:'',letter:'V',cx:0,cy:2,h:3.4,
+  draw:(X,Y)=>`M${f2(X(-2))},${f2(Y(4))} L${f2(X(0))},${f2(Y(0))} L${f2(X(2))},${f2(Y(4))}`},
+ {tok:['x','(','y','²','−','4',')','y','=','0'],note:'drawn for 0 ≤ x ≤ 2 and −2 ≤ y ≤ 2',letter:'E',cx:1,cy:0,h:3.4,
+  draw:(X,Y)=>`M${f2(X(2))},${f2(Y(2))} L${f2(X(0))},${f2(Y(2))} L${f2(X(0))},${f2(Y(-2))} L${f2(X(2))},${f2(Y(-2))} M${f2(X(0))},${f2(Y(0))} L${f2(X(2))},${f2(Y(0))}`}
+];
+const OPS=new Set(['=','+','−']);
+const KEYS=['1','2','3','4','0','x','y','(',')','|','²','=','+','−','/'];
+
+/* build panels */
+const panelsEl=$('panels');
+EQS.forEach((q,i)=>{
+  const X=x=>100+(x-q.cx)*100/q.h, Y=y=>100-(y-q.cy)*100/q.h;
+  const ox=X(0),oy=Y(0);
+  let ticks='';
+  for(let k=Math.ceil(q.cx-q.h);k<=Math.floor(q.cx+q.h);k++){if(k===0)continue;ticks+=`<line class="tick" x1="${f2(X(k))}" y1="${f2(oy-3)}" x2="${f2(X(k))}" y2="${f2(oy+3)}"/>`}
+  for(let k=Math.ceil(q.cy-q.h);k<=Math.floor(q.cy+q.h);k++){if(k===0)continue;ticks+=`<line class="tick" x1="${f2(ox-3)}" y1="${f2(Y(k))}" x2="${f2(ox+3)}" y2="${f2(Y(k))}"/>`}
+  const d=q.draw(X,Y);
+  const el=document.createElement('div');el.className='panel';el.id='p'+i;
+  el.innerHTML=`<div class="meta"><span class="badge">GRAPH ${i+1}</span><div class="eq" id="eq${i}" aria-label="equation ${i+1}"></div>${q.note?`<p class="note-d">${q.note}</p>`:''}<div class="letter" aria-hidden="true">${q.letter}</div></div>
+  <div class="gwrap"><svg class="graph" viewBox="0 0 200 200" role="img" aria-label="graph ${i+1}">
+    <line class="axis" x1="8" y1="${f2(oy)}" x2="192" y2="${f2(oy)}"/><line class="axis" x1="${f2(ox)}" y1="192" x2="${f2(ox)}" y2="8"/>
+    <path class="arrow" d="M194,${f2(oy)} l-9,-4.5 v9z"/><path class="arrow" d="M${f2(ox)},6 l-4.5,9 h9z"/>${ticks}
+    <text class="q" x="100" y="104">?</text>
+    <path class="hi" pathLength="1" d="${d}"/><path class="line" pathLength="1" d="${d}"/>
+  </svg></div>`;
+  panelsEl.appendChild(el);
+});
+
+/* keypad */
+const keysEl=$('keys');
+KEYS.forEach(t=>{const b=document.createElement('button');b.className='key';b.type='button';b.textContent=t;b.dataset.t=t;b.setAttribute('aria-label',t==='²'?'squared':t==='|'?'bar':t==='−'?'minus':t);keysEl.appendChild(b)});
+const keyEls=[...keysEl.children];
+
+/* state */
+let cur=0,pos=0,busy=false,helping=false;
+const typed=EQS.map(()=>0);
+function renderEq(i){
+  const q=EQS[i],el=$('eq'+i);el.textContent='';
+  q.tok.forEach((t,k)=>{const s=document.createElement('span');s.className='tok '+(k<typed[i]?'done':(k===typed[i]&&i===cur&&!busy?'next':'ghost'))+(OPS.has(t)?' op':'');s.textContent=t;el.appendChild(s)})}
+function refresh(){
+  EQS.forEach((_,i)=>{renderEq(i);const p=$('p'+i);p.classList.toggle('active',i===cur&&cur<EQS.length)});
+  const exp=cur<EQS.length?EQS[cur].tok[typed[cur]]:null;
+  keyEls.forEach(k=>k.classList.toggle('hint',!busy&&k.dataset.t===exp));
+  $('keyhint').textContent=cur<EQS.length?`Graph ${cur+1} of 4: press the glowing key`:'All four done!';
+  $('help').disabled=busy||cur>=EQS.length;
+}
+function press(t){
+  if(busy||cur>=EQS.length)return false;
+  const exp=EQS[cur].tok[typed[cur]];
+  if(t!==exp){const k=keyEls.find(k=>k.dataset.t===t);if(k){k.classList.remove('shake');void k.offsetWidth;k.classList.add('shake')}try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}return false}
+  typed[cur]++;try{navigator.vibrate&&navigator.vibrate(5)}catch(e){}
+  if(typed[cur]>=EQS[cur].tok.length)solve(cur);else refresh();
+  return true}
+function solve(i){
+  busy=true;refresh();
+  const p=$('p'+i);p.classList.add('solved');
+  setTimeout(()=>{busy=false;cur=i+1;
+    if(cur>=EQS.length){refresh();finish()}
+    else{refresh();$('p'+cur).scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}},reduce?0:1500)}
+function finish(){
+  $('sum').textContent=SUMMARY;$('msg').textContent=MESSAGE;$('note').classList.add('show');burst();
+  setTimeout(()=>$('note').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'}),400)}
+function reset(){
+  cur=0;busy=false;helping=false;typed.fill(0);
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('solved'));$('note').classList.remove('show');
+  refresh();window.scrollTo({top:0,behavior:reduce?'auto':'smooth'})}
+keysEl.addEventListener('click',e=>{const b=e.target.closest('.key');if(b)press(b.dataset.t)});
+$('again').onclick=reset;
+$('help').onclick=()=>{ // types the rest of the current equation, one key at a time
+  if(busy||helping||cur>=EQS.length)return;helping=true;const i=cur;
+  const step=()=>{if(cur!==i||typed[i]>=EQS[i].tok.length){helping=false;return}press(EQS[i].tok[typed[i]]);setTimeout(step,reduce?0:230)};step()};
+const alias={'-':'−','^':'²','*':'','X':'x','Y':'y','\\':'|'};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;let t=e.key;if(t in alias)t=alias[t];if(KEYS.includes(t)){press(t);if(t==='/'||t===' ')e.preventDefault()}});
+refresh();
+
+/* hearts */
+const NS2=NS,fl=$('floaty');
+for(let i=0;i<14;i++){const s=document.createElementNS(NS2,'svg'),u=document.createElementNS(NS2,'use');u.setAttribute('href','#heart');s.appendChild(u);
+  const z=14+Math.random()*26;s.setAttribute('width',z);s.setAttribute('height',z);s.style.left=(Math.random()*100)+'%';s.style.setProperty('--sway',((Math.random()-.5)*120)+'px');
+  s.style.animationDuration=(14+Math.random()*14)+'s';s.style.animationDelay=(-Math.random()*20)+'s';if(reduce)s.style.bottom=(Math.random()*90)+'%';fl.appendChild(s)}
+function burst(){if(reduce)return;
+  for(let i=0;i<46;i++){const s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');u.setAttribute('href','#heart');s.appendChild(u);s.setAttribute('class','confetti');
+    const z=12+Math.random()*22;s.setAttribute('width',z);s.setAttribute('height',z);s.style.left=innerWidth/2+'px';s.style.top=innerHeight*.5+'px';if(i%3===0)s.style.fill='var(--glow)';document.body.appendChild(s);
+    const a=Math.random()*Math.PI*2,v=120+Math.random()*Math.min(innerWidth,700)*.5;
+    s.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*v-z/2}px,${Math.sin(a)*v-120}px) rotate(${Math.random()*80-40}deg) scale(1)`,opacity:1,offset:.55},{transform:`translate(${Math.cos(a)*v*1.1}px,${Math.sin(a)*v+innerHeight*.5}px) rotate(${Math.random()*160-80}deg) scale(.8)`,opacity:0}],{duration:2200+Math.random()*1400,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>s.remove()}}
+</script>
+
+</body></html>
