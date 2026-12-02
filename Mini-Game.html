@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>アッバス ♥ ファティマ — 8-Bit Kawaii Arcade Card</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Authentic Pixel Fonts: Press Start 2P for English/Numbers + DotGothic16 for crisp Japanese Katakana -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --shell-cream: #FFF7EB;
+            --shell-border: #E5CBB0;
+            --shell-shadow: #C4A484;
+            --bezel-plum: #3B2848;
+            --bezel-dark: #25172E;
+            --btn-pink: #FF6B9D;
+            --btn-pink-shadow: #C93B6B;
+            --btn-mint: #6EE7B7;
+            --btn-mint-shadow: #2E9E73;
+            --btn-amber: #FCD34D;
+            --btn-amber-shadow: #C9961A;
+            --btn-lav: #C4B5FD;
+            --btn-lav-shadow: #7C66C7;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background: radial-gradient(circle at 50% 30%, #FCE7F3 0%, #F3E8FF 50%, #E0E7FF 100%);
+            font-family: 'DotGothic16', 'Press Start 2P', monospace;
+            color: #3B2848;
+            overflow-x: hidden;
+        }
+
+        .font-pixel-en {
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .font-pixel-jp {
+            font-family: 'DotGothic16', monospace;
+        }
+
+        /* Crisp Pixel Rendering */
+        canvas {
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-crisp-edges;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Handheld Console Shell */
+        .arcade-shell {
+            background-color: var(--shell-cream);
+            border: 4px solid #4A3556;
+            box-shadow:
+                inset -6px -6px 0px var(--shell-border),
+                inset 6px 6px 0px #FFFFFF,
+                0 14px 0px #4A3556,
+                0 22px 38px rgba(74, 53, 86, 0.25);
+            border-radius: 26px 26px 52px 26px;
+        }
+
+        /* Dark Plum Screen Bezel */
+        .screen-bezel {
+            background-color: var(--bezel-plum);
+            border: 4px solid #25172E;
+            box-shadow:
+                inset 0 4px 0 rgba(255, 255, 255, 0.12),
+                inset 0 -4px 0 rgba(0, 0, 0, 0.35);
+            border-radius: 16px 16px 34px 16px;
+        }
+
+        /* LCD Viewport Container */
+        .lcd-viewport {
+            position: relative;
+            border: 4px solid #1E1126;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
+            background-color: #1D1A3B;
+        }
+
+        /* Optional Retro CRT / LCD Scanlines */
+        .scanlines-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 15;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.22) 50%
+            ), linear-gradient(
+                90deg,
+                rgba(255, 0, 0, 0.03),
+                rgba(0, 255, 0, 0.01),
+                rgba(0, 0, 255, 0.03)
+            );
+            background-size: 100% 4px, 6px 100%;
+            transition: opacity 0.25s ease;
+        }
+
+        /* JRPG Pixel Dialog Box */
+        .jrpg-dialog {
+            background: rgba(29, 20, 48, 0.94);
+            border: 3px solid #FFFDF9;
+            box-shadow:
+                0 0 0 3px #3B2848,
+                inset 0 0 0 2px #FF9EBB,
+                0 8px 20px rgba(0, 0, 0, 0.45);
+            border-radius: 8px;
+        }
+
+        /* Tactile 8-Bit Arcade Buttons */
+        .pixel-btn {
+            position: relative;
+            border: 3px solid #3B2848;
+            border-radius: 12px;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+            cursor: pointer;
+        }
+
+        .pixel-btn-pink {
+            background: linear-gradient(180deg, #FF85B1 0%, var(--btn-pink) 100%);
+            color: #FFFFFF;
+            text-shadow: 2px 2px 0px #9E244D;
+            box-shadow:
+                inset 0 3px 0 rgba(255, 255, 255, 0.5),
+                0 5px 0 var(--btn-pink-shadow),
+                0 8px 0 #3B2848;
+        }
+        .pixel-btn-pink:active, .pixel-btn-pink.is-pressed {
+            transform: translateY(5px);
+            box-shadow:
+                inset 0 2px 0 rgba(255, 255, 255, 0.35),
+                0 0px 0 var(--btn-pink-shadow),
+                0 3px 0 #3B2848;
+        }
+
+        .pixel-btn-mint {
+            background: linear-gradient(180deg, #86EFAC 0%, var(--btn-mint) 100%);
+            color: #1E3A2F;
+            box-shadow:
+                inset 0 3px 0 rgba(255, 255, 255, 0.6),
+                0 4px 0 var(--btn-mint-shadow),
+                0 7px 0 #3B2848;
+        }
+        .pixel-btn-mint:active, .pixel-btn-mint.is-pressed {
+            transform: translateY(4px);
+            box-shadow:
+                inset 0 2px 0 rgba(255, 255, 255, 0.4),
+                0 0px 0 var(--btn-mint-shadow),
+                0 3px 0 #3B2848;
+        }
+
+        .pixel-btn-amber {
+            background: linear-gradient(180deg, #FDE68A 0%, var(--btn-amber) 100%);
+            color: #452707;
+            box-shadow:
+                inset 0 3px 0 rgba(255, 255, 255, 0.65),
+                0 4px 0 var(--btn-amber-shadow),
+                0 7px 0 #3B2848;
+        }
+        .pixel-btn-amber:active, .pixel-btn-amber.is-pressed {
+            transform: translateY(4px);
+            box-shadow:
+                inset 0 2px 0 rgba(255, 255, 255, 0.4),
+                0 0px 0 var(--btn-amber-shadow),
+                0 3px 0 #3B2848;
+        }
+
+        .pixel-btn-lav {
+            background: linear-gradient(180deg, #DDD6FE 0%, var(--btn-lav) 100%);
+            color: #2E1F5E;
+            box-shadow:
+                inset 0 3px 0 rgba(255, 255, 255, 0.65),
+                0 4px 0 var(--btn-lav-shadow),
+                0 7px 0 #3B2848;
+        }
+        .pixel-btn-lav:active, .pixel-btn-lav.is-pressed {
+            transform: translateY(4px);
+            box-shadow:
+                inset 0 2px 0 rgba(255, 255, 255, 0.4),
+                0 0px 0 var(--btn-lav-shadow),
+                0 3px 0 #3B2848;
+        }
+
+        /* Blinking JRPG Next Arrow */
+        @keyframes blinkArrow {
+            0%, 100% { opacity: 1; transform: translateY(0); }
+            50% { opacity: 0.25; transform: translateY(3px); }
+        }
+        .animate-blink-arrow {
+            animation: blinkArrow 0.9s steps(2, end) infinite;
+        }
+
+        /* Battery Power LED Pulse */
+        @keyframes ledGlow {
+            0%, 100% { box-shadow: 0 0 6px #FF4D8D, 0 0 12px #FF4D8D; }
+            50% { box-shadow: 0 0 3px #FF4D8D; }
+        }
+        .power-led {
+            animation: ledGlow 2.4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-3 sm:p-6">
+
+    <!-- Handheld Kawaii Arcade Console Card -->
+    <div class="arcade-shell w-full max-w-2xl p-4 sm:p-6 md:p-7 relative">
+
+        <!-- Top Console Molded Header & Mini Utility Toggles -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-3 h-3 rounded-full bg-rose-400 border-2 border-[#3B2848]"></span>
+                <span class="inline-block w-3 h-3 rounded-full bg-amber-300 border-2 border-[#3B2848]"></span>
+                <span class="font-pixel-en text-[9px] sm:text-[10px] tracking-wider text-[#6D527C] uppercase">
+                    KAWAII BOY COLOR
+                </span>
+            </div>
+
+            <!-- Utility Pills: Scanlines, Edit Note, 8-Bit BGM/SFX -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="scanlineToggle" title="Toggle Retro Scanlines" class="pixel-btn pixel-btn-lav px-2.5 py-1.5 text-[10px] sm:text-xs font-pixel-en flex items-center gap-1">
+                    <span>CRT:</span>
+                    <span id="scanlineState">ON</span>
+                </button>
+
+                <button id="editMsgBtn" title="Edit Custom Love Message" class="pixel-btn pixel-btn-amber px-2.5 py-1.5 text-[10px] sm:text-xs font-pixel-en flex items-center gap-1">
+                    <span>✎ MSG</span>
+                </button>
+
+                <button id="soundToggle" title="Toggle 8-Bit Music & SFX" class="pixel-btn pixel-btn-mint px-2.5 py-1.5 text-[10px] sm:text-xs font-pixel-en flex items-center gap-1">
+                    <span id="soundIcon">♪</span>
+                    <span id="soundState">OFF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dark Plum Bezel Framing the Pixel Screen -->
+        <div class="screen-bezel p-3 sm:p-4 md:p-5">
+            <!-- Bezel Top Info Strip -->
+            <div class="flex items-center justify-between mb-2 px-1">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#FF4D8D] border border-black power-led"></span>
+                    <span class="font-pixel-en text-[8px] sm:text-[9px] text-purple-200/80 tracking-widest">LOVE BATTERY</span>
+                </div>
+                <div class="font-pixel-jp text-xs sm:text-sm text-pink-200 tracking-wider">
+                    アッバス ♥ ファティマ
+                </div>
+            </div>
+
+            <!-- Crisp 16:10 / Responsive Pixel Canvas Viewport -->
+            <div class="lcd-viewport w-full aspect-[16/11] sm:aspect-[16/10]">
+                <canvas id="arcadeCanvas"></canvas>
+
+                <!-- Optional CRT Scanlines Layer -->
+                <div id="scanlinesOverlay" class="scanlines-overlay"></div>
+
+                <!-- JRPG Achievement & Love Dialog Box Overlay -->
+                <div id="jrpgDialogBox" class="hidden absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3.5 sm:left-4 sm:right-4 z-20 jrpg-dialog p-3 sm:p-4 cursor-pointer">
+                    <div class="flex items-center justify-between gap-2 mb-1.5 border-b border-pink-300/25 pb-1">
+                        <span id="dialogHeader" class="font-pixel-en text-[9px] sm:text-[11px] text-amber-300 tracking-wide">
+                            ★ ACHIEVEMENT UNLOCKED! ★
+                        </span>
+                        <span id="dialogPageBadge" class="font-pixel-en text-[8px] sm:text-[9px] text-pink-300">
+                            1/3
+                        </span>
+                    </div>
+                    <div class="flex items-end justify-between gap-2">
+                        <p id="dialogText" class="font-pixel-jp text-sm sm:text-base md:text-lg text-white leading-relaxed min-h-[2.8rem] sm:min-h-[3.2rem]">
+                        </p>
+                        <span id="dialogNextArrow" class="font-pixel-en text-xs text-pink-300 animate-blink-arrow shrink-0 pb-0.5">
+                            ▼
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bezel Bottom Brand Emboss -->
+            <div class="mt-2.5 flex items-center justify-center gap-2">
+                <span class="font-pixel-en text-[9px] sm:text-[10px] tracking-[0.18em] text-purple-200/80">
+                    ABBAS &amp; FATIMA DESTINY EDITION
+                </span>
+            </div>
+        </div>
+
+        <!-- Tactile Two-Player Arcade Deck (Controls for アッバス, Center Connect, Controls for ファティマ) -->
+        <div class="mt-5 sm:mt-6 px-1 sm:px-2 flex flex-col gap-4">
+            <div class="grid grid-cols-3 items-center gap-2 sm:gap-4">
+                
+                <!-- Left Control Cluster: アッバス (Abbas) -->
+                <div class="flex flex-col items-center gap-1.5">
+                    <span class="font-pixel-jp text-xs sm:text-sm font-bold text-[#1E3A8A] bg-sky-100 border-2 border-[#3B2848] rounded-md px-2 py-0.5 shadow-[0_2px_0_#3B2848]">
+                        アッバス
+                    </span>
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <button id="abbasLeftBtn" aria-label="Move Abbas Left" class="pixel-btn pixel-btn-lav w-10 h-10 sm:w-12 sm:h-11 font-pixel-en text-xs sm:text-sm flex items-center justify-center">
+                            ◀
+                        </button>
+                        <button id="abbasRightBtn" aria-label="Move Abbas Right" class="pixel-btn pixel-btn-lav w-10 h-10 sm:w-12 sm:h-11 font-pixel-en text-xs sm:text-sm flex items-center justify-center">
+                            ▶
+                        </button>
+                    </div>
+                    <span class="font-pixel-en text-[8px] text-[#6D527C] hidden sm:inline">[A] / [D]</span>
+                </div>
+
+                <!-- Center Action Cluster: ♥ CONNECT & JUMP / RESET -->
+                <div class="flex flex-col items-center gap-2">
+                    <button id="connectBtn" class="pixel-btn pixel-btn-pink w-full px-2 py-3 sm:px-4 sm:py-3.5 font-pixel-en text-[10px] sm:text-xs tracking-wide flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+                        <span class="text-sm sm:text-base leading-none">♥</span>
+                        <span id="connectBtnLabel">CONNECT</span>
+                    </button>
+
+                    <div class="flex items-center justify-center gap-1.5 w-full">
+                        <button id="jumpBtn" title="Hop Together" class="pixel-btn pixel-btn-amber flex-1 py-1.5 px-2 font-pixel-en text-[9px] sm:text-[10px]">
+                            ▲ HOP
+                        </button>
+                        <button id="resetBtn" title="Reset Positions" class="pixel-btn pixel-btn-mint flex-1 py-1.5 px-2 font-pixel-en text-[9px] sm:text-[10px]">
+                            ↺ RESET
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Control Cluster: ファティマ (Fatima) -->
+                <div class="flex flex-col items-center gap-1.5">
+                    <span class="font-pixel-jp text-xs sm:text-sm font-bold text-[#9D174D] bg-pink-100 border-2 border-[#3B2848] rounded-md px-2 py-0.5 shadow-[0_2px_0_#3B2848]">
+                        ファティマ
+                    </span>
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <button id="fatimaLeftBtn" aria-label="Move Fatima Left" class="pixel-btn pixel-btn-lav w-10 h-10 sm:w-12 sm:h-11 font-pixel-en text-xs sm:text-sm flex items-center justify-center">
+                            ◀
+                        </button>
+                        <button id="fatimaRightBtn" aria-label="Move Fatima Right" class="pixel-btn pixel-btn-lav w-10 h-10 sm:w-12 sm:h-11 font-pixel-en text-xs sm:text-sm flex items-center justify-center">
+                            ▶
+                        </button>
+                    </div>
+                    <span class="font-pixel-en text-[8px] text-[#6D527C] hidden sm:inline">[◀] / [▶]</span>
+                </div>
+
+            </div>
+
+            <!-- Subtle Keybind & Auto-Connect Hint Bar -->
+            <div class="text-center">
+                <p class="font-pixel-en text-[8px] sm:text-[9px] text-[#6D527C] tracking-wide">
+                    WALK THEM TOGETHER TO AUTO-CONNECT • [W/UP] HOP • [SPACE] HEART
+                </p>
+            </div>
+        </div>
+
+        <!-- Bottom Handheld Speaker Grill Slits -->
+        <div class="mt-4 flex justify-end pr-3 gap-1.5 opacity-45 pointer-events-none">
+            <span class="w-1.5 h-5 bg-[#8E749E] rounded-full -rotate-25"></span>
+            <span class="w-1.5 h-5 bg-[#8E749E] rounded-full -rotate-25"></span>
+            <span class="w-1.5 h-5 bg-[#8E749E] rounded-full -rotate-25"></span>
+            <span class="w-1.5 h-5 bg-[#8E749E] rounded-full -rotate-25"></span>
+        </div>
+    </div>
+
+    <!-- Custom Love Message Modal -->
+    <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#25172E]/60 backdrop-blur-xs p-4">
+        <div class="bg-[#FFF7EB] border-4 border-[#3B2848] rounded-2xl p-5 w-full max-w-md shadow-[0_10px_0_#3B2848]">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b-2 border-[#E5CBB0]">
+                <h3 class="font-pixel-en text-xs text-[#3B2848]">★ EDIT LOVE DIALOG</h3>
+                <button id="closeModalBtn" class="font-pixel-en text-xs text-rose-600 hover:text-rose-800 px-2 py-1 cursor-pointer">✕</button>
+            </div>
+            <p class="font-pixel-jp text-sm text-[#5C3A3E] mb-3">
+                Customize the secret message shown when <strong>アッバス</strong> &amp; <strong>ファティマ</strong> meet:
+            </p>
+            <textarea id="customMsgInput" rows="2" maxlength="90"
+                class="w-full rounded-xl border-3 border-[#3B2848] bg-white p-3 font-pixel-jp text-base text-[#3B2848] focus:outline-none focus:border-[#FF6B9D] mb-4">Abbas &amp; Fatima — Together forever in every universe! ✨</textarea>
+            <div class="flex justify-end gap-2">
+                <button id="saveMsgBtn" class="pixel-btn pixel-btn-pink px-5 py-2.5 font-pixel-en text-xs">
+                    SAVE ♥
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Retro 8-Bit / Kawaii Arcade Card: アッバス (Abbas) & ファティマ (Fatima)
+         * Virtual Pixel Resolution: 320 x 200 (16:10 Crisp Pixel Art Canvas)
+         */
+
+        // ==========================================
+        // Virtual Canvas Setup (320x200 Crisp Pixels)
+        // ==========================================
+        const canvas = document.getElementById('arcadeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const VW = 320;
+        const VH = 200;
+        canvas.width = VW;
+        canvas.height = VH;
+        ctx.imageSmoothingEnabled = false;
+
+        // UI Elements
+        const connectBtn = document.getElementById('connectBtn');
+        const connectBtnLabel = document.getElementById('connectBtnLabel');
+        const jumpBtn = document.getElementById('jumpBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const abbasLeftBtn = document.getElementById('abbasLeftBtn');
+        const abbasRightBtn = document.getElementById('abbasRightBtn');
+        const fatimaLeftBtn = document.getElementById('fatimaLeftBtn');
+        const fatimaRightBtn = document.getElementById('fatimaRightBtn');
+        const scanlineToggle = document.getElementById('scanlineToggle');
+        const scanlineState = document.getElementById('scanlineState');
+        const scanlinesOverlay = document.getElementById('scanlinesOverlay');
+        const soundToggle = document.getElementById('soundToggle');
+        const soundIcon = document.getElementById('soundIcon');
+        const soundState = document.getElementById('soundState');
+        const editMsgBtn = document.getElementById('editMsgBtn');
+        const customModal = document.getElementById('customModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const saveMsgBtn = document.getElementById('saveMsgBtn');
+        const customMsgInput = document.getElementById('customMsgInput');
+
+        const jrpgDialogBox = document.getElementById('jrpgDialogBox');
+        const dialogHeader = document.getElementById('dialogHeader');
+        const dialogPageBadge = document.getElementById('dialogPageBadge');
+        const dialogText = document.getElementById('dialogText');
+
+        // ==========================================
+        // Game & Animation State
+        // ==========================================
+        const STATE = {
+            IDLE: 'idle',
+            AUTO_WALKING: 'auto_walking',
+            HOPPING: 'hopping',
+            CELEBRATING: 'celebrating'
+        };
+
+        let gameState = STATE.IDLE;
+        let isConnected = false;
+        let loveGauge = 0; // 0 to 100
+        let scanlinesOn = true;
+        let globalTime = 0;
+        let stepSoundTimer = 0;
+
+        // Manual Control Input Flags (Keyboard + Holdable Touch/Mouse Buttons)
+        const controls = {
+            abbasLeft: false,
+            abbasRight: false,
+            fatimaLeft: false,
+            fatimaRight: false
+        };
+
+        // Ground baseline Y coordinate in virtual 320x200 space
+        const GROUND_Y = 158;
+        const CONNECT_DISTANCE = 34; // Auto-connect threshold when Abbas & Fatima reach each other
+
+        // Chibi Characters
+        const abbas = {
+            name: 'アッバス',
+            startX: 54,
+            x: 54,
+            y: GROUND_Y,
+            vy: 0,
+            facing: 1, // 1 = right, -1 = left
+            walkFrame: 0,
+            walkTimer: 0,
+            isMoving: false,
+            blush: false,
+            bouncePhase: 0
+        };
+
+        const fatima = {
+            name: 'ファティマ',
+            startX: 266,
+            x: 266,
+            y: GROUND_Y,
+            vy: 0,
+            facing: -1,
+            walkFrame: 0,
+            walkTimer: 0,
+            isMoving: false,
+            blush: false,
+            bouncePhase: Math.PI * 0.7
+        };
+
+        // Celebratory Floating Heart & Confetti Particles
+        let particles = [];
+        let centerHeart = {
+            visible: false,
+            x: VW / 2,
+            y: 102,
+            scale: 0,
+            bobPhase: 0
+        };
+
+        // Twinkling Pixel Stars & Drifting Clouds
+        const stars = Array.from({ length: 28 }, (_, i) => ({
+            x: Math.floor((i * 47 + 13) % VW),
+            y: Math.floor((i * 29 + 11) % 86) + 18,
+            size: i % 4 === 0 ? 2 : 1,
+            phase: i * 0.9,
+            color: i % 3 === 0 ? '#FFF3B0' : (i % 3 === 1 ? '#FFD6E7' : '#FFFFFF')
+        }));
+
+        const clouds = [
+            { x: 35, y: 42, speed: 3.5, scale: 1 },
+            { x: 175, y: 32, speed: 2.4, scale: 1.2 },
+            { x: 270, y: 54, speed: 4.1, scale: 0.9 }
+        ];
+
+        // JRPG Achievement Messages (Featuring "Abbas & Fatima" — no Player 1 / Player 2)
+        let customLoveMessage = 'Abbas & Fatima — Together forever in every universe! ✨';
+        let dialogMessages = [];
+        let currentDialogIndex = 0;
+        let typewriterCharIndex = 0;
+        let typewriterTimer = 0;
+
+        function rebuildDialogMessages() {
+            dialogMessages = [
+                {
+                    header: '★ ACHIEVEMENT UNLOCKED ★',
+                    text: 'Abbas & Fatima Connected! (アッバス ♥ ファティマ)'
+                },
+                {
+                    header: '♥ SECRET LOVE NOTE ♥',
+                    text: customLoveMessage
+                },
+                {
+                    header: '★ HEART LINK: MAX ♥ ★',
+                    text: 'Abbas & Fatima found each other! Keep walking together or press [♥ HEART]!'
+                }
+            ];
+        }
+        rebuildDialogMessages();
+
+        // ==========================================
+        // 8-Bit Chiptune Web Audio Synthesizer
+        // ==========================================
+        let audioCtx = null;
+        let soundEnabled = false;
+        let bgmInterval = null;
+        let bgmStep = 0;
+
+        // Kawaii 8-bit lullaby melody (Frequencies in Hz, 0 = rest)
+        const melodyNotes = [
+            523.25, 0, 659.25, 783.99, 880.00, 0, 783.99, 659.25,
+            587.33, 0, 698.46, 880.00, 783.99, 0, 659.25, 0,
+            523.25, 0, 659.25, 783.99, 1046.50, 0, 987.77, 880.00,
+            783.99, 659.25, 587.33, 659.25, 523.25, 0, 0, 0
+        ];
+
+        const bassNotes = [
+            261.63, 0, 392.00, 0, 220.00, 0, 329.63, 0,
+            174.61, 0, 261.63, 0, 196.00, 0, 293.66, 0,
+            261.63, 0, 392.00, 0, 220.00, 0, 329.63, 0,
+            196.00, 0, 246.94, 0, 261.63, 0, 261.63, 0
+        ];
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) audioCtx = new AudioCtx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, duration, type = 'square', volume = 0.06, slideTo = null) {
+            if (!soundEnabled || !freq) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (slideTo) {
+                    osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+                }
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            } catch (e) {}
+        }
+
+        function sfxStep() {
+            playTone(220 + Math.random() * 40, 0.045, 'triangle', 0.05);
+        }
+
+        function sfxJump() {
+            playTone(280, 0.18, 'square', 0.06, 620);
+        }
+
+        function sfxCoinHeart() {
+            playTone(987.77, 0.09, 'square', 0.07);
+            setTimeout(() => playTone(1318.51, 0.24, 'square', 0.07), 85);
+        }
+
+        function sfxAchievementFanfare() {
+            const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+            const times = [0, 95, 190, 285, 420, 520];
+            const durs  = [0.09, 0.09, 0.09, 0.12, 0.09, 0.35];
+            notes.forEach((n, i) => {
+                setTimeout(() => playTone(n, durs[i], 'square', 0.07), times[i]);
+            });
+        }
+
+        function sfxBlip() {
+            playTone(740, 0.025, 'square', 0.025);
+        }
+
+        function startBgm() {
+            stopBgm();
+            bgmStep = 0;
+            bgmInterval = setInterval(() => {
+                if (!soundEnabled) return;
+                const m = melodyNotes[bgmStep % melodyNotes.length];
+                const b = bassNotes[bgmStep % bassNotes.length];
+                if (m > 0) playTone(m, 0.16, 'square', 0.028);
+                if (b > 0) playTone(b, 0.18, 'triangle', 0.045);
+                bgmStep++;
+            }, 210);
+        }
+
+        function stopBgm() {
+            if (bgmInterval) {
+                clearInterval(bgmInterval);
+                bgmInterval = null;
+            }
+        }
+
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                ensureAudio();
+                soundState.textContent = 'ON';
+                soundIcon.textContent = '♫';
+                sfxCoinHeart();
+                startBgm();
+            } else {
+                soundState.textContent = 'OFF';
+                soundIcon.textContent = '♪';
+                stopBgm();
+            }
+        });
+
+        // ==========================================
+        // 24x24 Pixel Art Chibi Sprite Renderer
+        // ==========================================
+        // Palette mapping for pixel grid art
+        const PALETTE = {
+            'K': '#25172E', // Dark outline
+            'S': '#FFE0C8', // Warm peach skin
+            'H': '#3B2848', // Abbas dark espresso hair
+            'h': '#5C406E', // Abbas hair highlight
+            'B': '#4EA8DE', // Abbas sky-blue hoodie
+            'b': '#2B7BB0', // Abbas hoodie shadow
+            'P': '#2D3142', // Dark navy pants
+            'W': '#FFFFFF', // Pure white
+            'F': '#5C333B', // Fatima warm chestnut hair
+            'f': '#874C57', // Fatima hair highlight
+            'R': '#FF5D8F', // Fatima sakura pink dress & bow
+            'r': '#D6336C', // Fatima dress shading
+            'C': '#FF8FA3'  // Rosy pixel blush cheek
+        };
+
+        // 20x22 Crisp Chibi Sprite Matrix for アッバス (Abbas)
+        const ABBAS_SPRITE = [
+            "......KKKKKKKK......",
+            "....KKHHHHHHHHKK....",
+            "...KHHHhhHHHHHHHK...",
+            "..KHHHHHHHHHHHHHHK..",
+            "..KHHSSSSSSSSSSHHK..",
+            "..KHSSSSSSSSSSSSHK..",
+            "..KHSKKSSSSSSKKSHK..",
+            "..KHSKKSSSSSSKKSHK..",
+            "..KHSSSSSSSSSSSSHK..",
+            "...KSSSSSwwSSSSSK...",
+            "....KKKKKKKKKKKK....",
+            "...KBBBBBBBBBBBBK...",
+            "..KBBBBWWWWWWBBBBK..",
+            "..KBBBBWWWWWWBBBBK..",
+            "..KSBBBBBBBBBBBBSK..",
+            "..KSKBBBBBBBBBBKSK..",
+            "...KKbbbbbbbbbbKK...",
+            "....KPPPPKKPPPPK....",
+            "....KPPPPKKPPPPK....",
+            "....KKKKK..KKKKK...."
+        ];
+
+        // 20x22 Crisp Chibi Sprite Matrix for ファティマ (Fatima) with cute bow & flowing hair
+        const FATIMA_SPRITE = [
+            ".....KKK....KKK.....",
+            "....KRRRK..KRRRK....",
+            "....KRRRRKKRRRRK....",
+            "...KFFFFFFFFFFFFK...",
+            "..KFFFffFFFFFFFFFFK.",
+            ".KFFFFFFFFFFFFFFFFFK",
+            ".KFFSSSSSSSSSSSSFFK.",
+            ".KFFSKKSSSSSSKKSFFK.",
+            ".KFFSKKSSSSSSKKSFFK.",
+            ".KFFSSSSSSSSSSSSFFK.",
+            ".KFFSSSSSwwSSSSSFFK.",
+            ".KFFKKKKKKKKKKKKFFK.",
+            ".KFFKRRRRRRRRRRKFFK.",
+            ".KFKRRRRWWWWWRRRKFK.",
+            ".KKSRRRRRRRRRRRRSKK.",
+            "..KSKRRRRRRRRRRKSK..",
+            "...KrrrrrrrrrrrrK...",
+            "..KrrrrrrrrrrrrrrK..",
+            "....KSSSS..SSSSK....",
+            "....KKKKK..KKKKK...."
+        ];
+
+        function drawChibiSprite(charObj, spriteMatrix, isAbbas) {
+            const pxSize = 2; // Each sprite pixel = 2x2 virtual pixels -> 40x40 chibi
+            const w = spriteMatrix[0].length;
+            const h = spriteMatrix.length;
+
+            // Idle breathing squash or walk bob
+            let bobOffset = 0;
+            if (charObj.y >= GROUND_Y) {
+                if (charObj.isMoving) {
+                    bobOffset = charObj.walkFrame === 1 ? -2 : 0;
+                } else {
+                    bobOffset = Math.sin(globalTime * 4 + charObj.bouncePhase) > 0.3 ? -1 : 0;
+                }
+            }
+
+            const drawX = Math.round(charObj.x - (w * pxSize) / 2);
+            const drawY = Math.round(charObj.y - h * pxSize + bobOffset);
+
+            // Ground shadow
+            ctx.fillStyle = 'rgba(37, 23, 46, 0.25)';
+            ctx.fillRect(drawX + 6, GROUND_Y - 1, w * pxSize - 12, 3);
+
+            for (let r = 0; r < h; r++) {
+                // Leg walk cycle offset for bottom 3 rows
+                let legShift = 0;
+                if (charObj.isMoving && r >= h - 3) {
+                    legShift = charObj.walkFrame === 0 ? -1 : 1;
+                }
+
+                for (let c = 0; c < w; c++) {
+                    const colIdx = charObj.facing === 1 ? c : (w - 1 - c);
+                    const code = spriteMatrix[r][colIdx];
+                    if (code === '.') continue;
+
+                    let color = PALETTE[code];
+                    if (code === 'w') {
+                        // Rosy blush when connected or warm skin otherwise
+                        color = charObj.blush ? PALETTE['C'] : PALETTE['S'];
+                    }
+
+                    ctx.fillStyle = color;
+                    ctx.fillRect(drawX + c * pxSize + legShift, drawY + r * pxSize, pxSize, pxSize);
+                }
+            }
+
+            // Floating Katakana Pixel Nameplate above head
+            drawNameplate(charObj.name, charObj.x, drawY - 8, isAbbas ? '#4EA8DE' : '#FF5D8F');
+        }
+
+        function drawNameplate(text, cx, cy, accentColor) {
+            ctx.save();
+            ctx.font = 'bold 10px "DotGothic16", monospace';
+            const textW = ctx.measureText(text).width;
+            const padX = 5;
+            const boxW = Math.ceil(textW + padX * 2);
+            const boxH = 13;
+            const bx = Math.round(cx - boxW / 2);
+            const by = Math.round(cy - boxH);
+
+            // Pixel nameplate pill
+            ctx.fillStyle = '#25172E';
+            ctx.fillRect(bx - 1, by, boxW + 2, boxH);
+            ctx.fillRect(bx, by - 1, boxW, boxH + 2);
+
+            ctx.fillStyle = '#FFFDF9';
+            ctx.fillRect(bx, by, boxW, boxH);
+
+            // Bottom accent stripe
+            ctx.fillStyle = accentColor;
+            ctx.fillRect(bx, by + boxH - 2, boxW, 2);
+
+            ctx.fillStyle = '#25172E';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, Math.round(cx), by + boxH / 2 - 1);
+            ctx.restore();
+        }
+
+        // ==========================================
+        // Pixel Hearts, Scenery & Particle Helpers
+        // ==========================================
+        const HEART_MATRIX = [
+            ".RR.RR.",
+            "RRRRRRR",
+            "RRRRRRR",
+            ".RRRRR.",
+            "..RRR..",
+            "...R..."
+        ];
+
+        function drawPixelHeart(cx, cy, scale = 1, color = '#FF4D8D') {
+            const s = Math.max(1, Math.round(scale));
+            const w = HEART_MATRIX[0].length * s;
+            const h = HEART_MATRIX.length * s;
+            const ox = Math.round(cx - w / 2);
+            const oy = Math.round(cy - h / 2);
+
+            ctx.fillStyle = color;
+            for (let r = 0; r < HEART_MATRIX.length; r++) {
+                for (let c = 0; c < HEART_MATRIX[0].length; c++) {
+                    if (HEART_MATRIX[r][c] === 'R') {
+                        ctx.fillRect(ox + c * s, oy + r * s, s, s);
+                    }
+                }
+            }
+        }
+
+        function spawnMiniHeart(x, y) {
+            particles.push({
+                type: 'heart',
+                x: x + (Math.random() - 0.5) * 10,
+                y,
+                vx: (Math.random() - 0.5) * 14,
+                vy: -26 - Math.random() * 16,
+                scale: 1.2,
+                color: Math.random() < 0.5 ? '#FF4D8D' : '#FF85B1',
+                life: 1.1
+            });
+        }
+
+        function spawnCelebrationBurst(x, y, count = 30) {
+            const confettiColors = ['#FF4D8D', '#FCD34D', '#6EE7B7', '#60A5FA', '#C4B5FD', '#FFFFFF'];
+            for (let i = 0; i < count; i++) {
+                const isHeart = i % 3 === 0;
+                const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+                const speed = 40 + Math.random() * 85;
+                particles.push({
+                    type: isHeart ? 'heart' : 'confetti',
+                    x: x + (Math.random() - 0.5) * 24,
+                    y: y + (Math.random() - 0.5) * 12,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 20,
+                    scale: isHeart ? (1.2 + Math.random() * 0.8) : 2,
+                    color: confettiColors[i % confettiColors.length],
+                    life: 1.4 + Math.random() * 0.8
+                });
+            }
+        }
+
+        function drawCloud(cx, cy, scale) {
+            const s = Math.max(1, Math.round(scale * 2));
+            ctx.fillStyle = 'rgba(255, 245, 250, 0.85)';
+            ctx.fillRect(cx, cy, 12 * s, 4 * s);
+            ctx.fillRect(cx + 2 * s, cy - 2 * s, 8 * s, 2 * s);
+            ctx.fillRect(cx + 4 * s, cy - 3 * s, 4 * s, 1 * s);
+        }
+
+        function drawScenery() {
+            // Retro Sunset-to-Twilight Banded Sky
+            ctx.fillStyle = '#2B1E4A';
+            ctx.fillRect(0, 0, VW, 42);
+            ctx.fillStyle = '#4B2E6B';
+            ctx.fillRect(0, 42, VW, 36);
+            ctx.fillStyle = '#8C4A7A';
+            ctx.fillRect(0, 78, VW, 32);
+            ctx.fillStyle = '#E58C9E';
+            ctx.fillRect(0, 110, VW, 26);
+            ctx.fillStyle = '#FFD1BA';
+            ctx.fillRect(0, 136, VW, 24);
+
+            // Twinkling Stars
+            stars.forEach(st => {
+                const blink = Math.sin(globalTime * 3 + st.phase);
+                if (blink > -0.3) {
+                    ctx.fillStyle = st.color;
+                    ctx.fillRect(st.x, st.y, st.size, st.size);
+                }
+            });
+
+            // Pixel Crescent Moon
+            ctx.fillStyle = '#FFF3B0';
+            ctx.fillRect(36, 24, 10, 10);
+            ctx.fillStyle = '#2B1E4A';
+            ctx.fillRect(40, 22, 8, 8);
+
+            // Drifting Clouds
+            clouds.forEach(c => drawCloud(Math.round(c.x), Math.round(c.y), c.scale));
+
+            // Distant Pastel Pixel Hills
+            ctx.fillStyle = '#73A580';
+            for (let x = 0; x < VW; x += 2) {
+                const hillH = Math.round(12 + Math.sin(x * 0.03) * 6 + Math.cos(x * 0.07) * 4);
+                ctx.fillRect(x, GROUND_Y - hillH, 2, hillH);
+            }
+
+            // Meadow Grass & Soil
+            ctx.fillStyle = '#6EE7B7';
+            ctx.fillRect(0, GROUND_Y, VW, 6);
+            ctx.fillStyle = '#34D399';
+            ctx.fillRect(0, GROUND_Y + 6, VW, 6);
+            ctx.fillStyle = '#8D6E63';
+            ctx.fillRect(0, GROUND_Y + 12, VW, VH - (GROUND_Y + 12));
+
+            // Pixel Checkerboard Dirt Pattern & Flowers
+            ctx.fillStyle = '#6D4C41';
+            for (let gx = 0; gx < VW; gx += 16) {
+                ctx.fillRect(gx, GROUND_Y + 14, 8, 6);
+                ctx.fillRect(gx + 8, GROUND_Y + 22, 8, 6);
+            }
+
+            // Little Meadow Flowers
+            const flowerXs = [24, 92, 138, 186, 232, 294];
+            flowerXs.forEach((fx, i) => {
+                ctx.fillStyle = '#15803D';
+                ctx.fillRect(fx, GROUND_Y - 3, 1, 3);
+                ctx.fillStyle = i % 2 === 0 ? '#FF85B1' : '#FDE047';
+                ctx.fillRect(fx - 1, GROUND_Y - 5, 3, 2);
+            });
+        }
+
+        function drawTopHud() {
+            // Top-left 5-Heart LOVE Meter
+            for (let i = 0; i < 5; i++) {
+                const threshold = (i + 1) * 20;
+                const active = loveGauge >= threshold - 10;
+                drawPixelHeart(13 + i * 13, 14, 1.3, active ? '#FF4D8D' : '#4A3556');
+            }
+
+            // Top-right Love Gauge Bar
+            const barW = 72;
+            const barH = 10;
+            const bx = VW - barW - 10;
+            const by = 9;
+
+            ctx.fillStyle = '#25172E';
+            ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
+            ctx.fillStyle = '#3B2848';
+            ctx.fillRect(bx, by, barW, barH);
+
+            const fillW = Math.round((barW - 2) * (loveGauge / 100));
+            if (fillW > 0) {
+                ctx.fillStyle = isConnected ? '#FF4D8D' : '#FF85B1';
+                ctx.fillRect(bx + 1, by + 1, fillW, barH - 2);
+            }
+
+            ctx.font = 'bold 7px "Press Start 2P", monospace';
+            ctx.fillStyle = '#FFFDF9';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('LOVE', bx - 5, by + barH / 2 + 1);
+        }
+
+        // ==========================================
+        // Gameplay Actions & State Transitions
+        // ==========================================
+
+        function completeConnection() {
+            if (isConnected) return;
+            isConnected = true;
+            gameState = STATE.HOPPING;
+            loveGauge = 100;
+
+            // Face each other warmly
+            if (abbas.x <= fatima.x) {
+                abbas.facing = 1;
+                fatima.facing = -1;
+            } else {
+                abbas.facing = -1;
+                fatima.facing = 1;
+            }
+
+            abbas.blush = true;
+            fatima.blush = true;
+            abbas.vy = -145;
+            fatima.vy = -145;
+
+            const midX = (abbas.x + fatima.x) / 2;
+            centerHeart.x = midX;
+            sfxAchievementFanfare();
+            spawnCelebrationBurst(midX, 118, 36);
+        }
+
+        function triggerConnectAction() {
+            // If already connected, do an extra happy hop + heart shower!
+            if (isConnected) {
+                triggerBothJump();
+                const midX = (abbas.x + fatima.x) / 2;
+                spawnCelebrationBurst(midX, 112, 24);
+                sfxCoinHeart();
+                advanceOrCycleDialog();
+                return;
+            }
+
+            if (gameState === STATE.IDLE) {
+                gameState = STATE.AUTO_WALKING;
+                connectBtnLabel.textContent = 'WALKING...';
+                sfxCoinHeart();
+            }
+        }
+
+        function triggerBothJump() {
+            if (abbas.y >= GROUND_Y) {
+                abbas.vy = -135;
+                spawnMiniHeart(abbas.x, abbas.y - 28);
+            }
+            if (fatima.y >= GROUND_Y) {
+                fatima.vy = -135;
+                spawnMiniHeart(fatima.x, fatima.y - 28);
+            }
+            sfxJump();
+        }
+
+        function resetScene() {
+            gameState = STATE.IDLE;
+            isConnected = false;
+            loveGauge = 0;
+
+            controls.abbasLeft = false;
+            controls.abbasRight = false;
+            controls.fatimaLeft = false;
+            controls.fatimaRight = false;
+
+            abbas.x = abbas.startX;
+            abbas.y = GROUND_Y;
+            abbas.vy = 0;
+            abbas.facing = 1;
+            abbas.isMoving = false;
+            abbas.blush = false;
+
+            fatima.x = fatima.startX;
+            fatima.y = GROUND_Y;
+            fatima.vy = 0;
+            fatima.facing = -1;
+            fatima.isMoving = false;
+            fatima.blush = false;
+
+            centerHeart.visible = false;
+            centerHeart.scale = 0;
+            particles = [];
+
+            connectBtnLabel.textContent = 'CONNECT';
+            jrpgDialogBox.classList.add('hidden');
+        }
+
+        function openAchievementDialog() {
+            rebuildDialogMessages();
+            currentDialogIndex = 0;
+            startDialogPage(0);
+            jrpgDialogBox.classList.remove('hidden');
+        }
+
+        function startDialogPage(idx) {
+            currentDialogIndex = idx % dialogMessages.length;
+            const item = dialogMessages[currentDialogIndex];
+            dialogHeader.textContent = item.header;
+            dialogPageBadge.textContent = `${currentDialogIndex + 1}/${dialogMessages.length}`;
+            dialogText.textContent = '';
+            typewriterCharIndex = 0;
+            typewriterTimer = 0;
+        }
+
+        function advanceOrCycleDialog() {
+            if (jrpgDialogBox.classList.contains('hidden')) return;
+            const currentFullText = dialogMessages[currentDialogIndex].text;
+            // If still typing, finish immediately
+            if (typewriterCharIndex < currentFullText.length) {
+                typewriterCharIndex = currentFullText.length;
+                dialogText.textContent = currentFullText;
+                return;
+            }
+            // Otherwise advance to next sweet message
+            sfxCoinHeart();
+            startDialogPage(currentDialogIndex + 1);
+        }
+
+        // ==========================================
+        // Update & Render Loop
+        // ==========================================
+
+        function update(dt) {
+            globalTime += dt;
+
+            // Drift clouds
+            clouds.forEach(c => {
+                c.x += c.speed * dt;
+                if (c.x > VW + 15) c.x = -32;
+            });
+
+            // Gravity & Jump physics for both characters
+            [abbas, fatima].forEach(ch => {
+                if (ch.y < GROUND_Y || ch.vy < 0) {
+                    ch.y += ch.vy * dt;
+                    ch.vy += 420 * dt; // Retro platformer gravity
+                    if (ch.y >= GROUND_Y) {
+                        ch.y = GROUND_Y;
+                        ch.vy = 0;
+                    }
+                }
+            });
+
+            const manualSpeed = 68; // Responsive manual walking speed
+            const autoSpeed = 54;   // Smooth auto-connect walking speed
+
+            abbas.isMoving = false;
+            fatima.isMoving = false;
+
+            // Manual player control overrides auto-walk if user presses directional controls
+            const anyManualInput = controls.abbasLeft || controls.abbasRight || controls.fatimaLeft || controls.fatimaRight;
+            if (anyManualInput && gameState === STATE.AUTO_WALKING) {
+                gameState = STATE.IDLE;
+                if (!isConnected) connectBtnLabel.textContent = 'CONNECT';
+            }
+
+            if (anyManualInput) {
+                // Move Abbas (Left / Right)
+                if (controls.abbasLeft) {
+                    abbas.x = Math.max(22, abbas.x - manualSpeed * dt);
+                    abbas.facing = -1;
+                    abbas.isMoving = true;
+                } else if (controls.abbasRight) {
+                    abbas.x = Math.min(VW - 22, abbas.x + manualSpeed * dt);
+                    abbas.facing = 1;
+                    abbas.isMoving = true;
+                }
+
+                // Move Fatima (Left / Right)
+                if (controls.fatimaLeft) {
+                    fatima.x = Math.max(22, fatima.x - manualSpeed * dt);
+                    fatima.facing = -1;
+                    fatima.isMoving = true;
+                } else if (controls.fatimaRight) {
+                    fatima.x = Math.min(VW - 22, fatima.x + manualSpeed * dt);
+                    fatima.facing = 1;
+                    fatima.isMoving = true;
+                }
+            } else if (gameState === STATE.AUTO_WALKING && !isConnected) {
+                // Auto-walk both characters toward each other's midpoint
+                const midPoint = (abbas.x + fatima.x) / 2;
+                if (abbas.x < midPoint - 12) {
+                    abbas.x += autoSpeed * dt;
+                    abbas.facing = 1;
+                    abbas.isMoving = true;
+                } else if (abbas.x > midPoint + 12) {
+                    abbas.x -= autoSpeed * dt;
+                    abbas.facing = -1;
+                    abbas.isMoving = true;
+                }
+
+                if (fatima.x > midPoint + 12) {
+                    fatima.x -= autoSpeed * dt;
+                    fatima.facing = -1;
+                    fatima.isMoving = true;
+                } else if (fatima.x < midPoint - 12) {
+                    fatima.x += autoSpeed * dt;
+                    fatima.facing = 1;
+                    fatima.isMoving = true;
+                }
+            }
+
+            // Animate walk cycle & footsteps whenever either character moves
+            if (abbas.isMoving || fatima.isMoving) {
+                if (abbas.isMoving) {
+                    abbas.walkTimer += dt;
+                    if (abbas.walkTimer >= 0.13) {
+                        abbas.walkTimer = 0;
+                        abbas.walkFrame = 1 - abbas.walkFrame;
+                    }
+                }
+                if (fatima.isMoving) {
+                    fatima.walkTimer += dt;
+                    if (fatima.walkTimer >= 0.13) {
+                        fatima.walkTimer = 0;
+                        fatima.walkFrame = 1 - fatima.walkFrame;
+                    }
+                }
+
+                stepSoundTimer += dt;
+                if (stepSoundTimer >= 0.2) {
+                    stepSoundTimer = 0;
+                    sfxStep();
+                }
+            }
+
+            // Proximity & Auto-Connect Detection
+            const currentDist = Math.abs(fatima.x - abbas.x);
+            if (!isConnected) {
+                const maxSpan = 212;
+                const progress = Math.max(0, Math.min(1, 1 - (currentDist - CONNECT_DISTANCE) / (maxSpan - CONNECT_DISTANCE)));
+                loveGauge = Math.round(progress * 100);
+
+                // Auto-connect the instant Abbas & Fatima reach each other!
+                if (currentDist <= CONNECT_DISTANCE) {
+                    completeConnection();
+                }
+            } else {
+                // Keep floating heart centered between Abbas & Fatima even if they walk around together!
+                centerHeart.x = (abbas.x + fatima.x) / 2;
+            }
+
+            if (gameState === STATE.HOPPING) {
+                // Wait for synchronized celebratory hop to land
+                if (abbas.y >= GROUND_Y && fatima.y >= GROUND_Y) {
+                    gameState = STATE.CELEBRATING;
+                    centerHeart.visible = true;
+                    centerHeart.scale = 0.5;
+                    connectBtnLabel.textContent = '♥ HEART';
+                    openAchievementDialog();
+                }
+            } else if (gameState === STATE.CELEBRATING) {
+                // Gentle floating heart animation above the couple
+                if (centerHeart.scale < 2.2) {
+                    centerHeart.scale = Math.min(2.2, centerHeart.scale + dt * 5);
+                }
+                centerHeart.bobPhase += dt * 4;
+
+                // Occasional ambient floating pixel hearts between them
+                if (Math.random() < dt * 1.5) {
+                    spawnMiniHeart((abbas.x + fatima.x) / 2, 115);
+                }
+
+                // Typewriter dialog reveal
+                if (!jrpgDialogBox.classList.contains('hidden')) {
+                    const targetStr = dialogMessages[currentDialogIndex].text;
+                    if (typewriterCharIndex < targetStr.length) {
+                        typewriterTimer += dt;
+                        if (typewriterTimer >= 0.032) {
+                            typewriterTimer = 0;
+                            typewriterCharIndex++;
+                            dialogText.textContent = targetStr.slice(0, typewriterCharIndex);
+                            if (typewriterCharIndex % 3 === 0) sfxBlip();
+                        }
+                    }
+                }
+            }
+
+            // Update Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                if (p.type === 'confetti') {
+                    p.vy += 95 * dt; // Gravity for confetti
+                }
+                p.life -= dt;
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, VW, VH);
+
+            drawScenery();
+            drawTopHud();
+
+            // Draw Chibi Characters
+            drawChibiSprite(abbas, ABBAS_SPRITE, true);
+            drawChibiSprite(fatima, FATIMA_SPRITE, false);
+
+            // Floating Center Heart when Connected
+            if (centerHeart.visible) {
+                const bobY = Math.sin(centerHeart.bobPhase) * 3;
+                drawPixelHeart(centerHeart.x, centerHeart.y + bobY, centerHeart.scale * 2.2, '#FF3B7F');
+            }
+
+            // Render Particles
+            particles.forEach(p => {
+                if (p.type === 'heart') {
+                    drawPixelHeart(p.x, p.y, p.scale, p.color);
+                } else {
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
+                }
+            });
+        }
+
+        let lastFrameTime = 0;
+        function gameLoop(timestamp) {
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const dt = Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+            lastFrameTime = timestamp;
+
+            update(dt);
+            render();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ==========================================
+        // Button & Touch Hold Bindings
+        // ==========================================
+        function bindHoldControl(buttonEl, controlKey) {
+            const startHold = (e) => {
+                if (e.cancelable) e.preventDefault();
+                controls[controlKey] = true;
+                buttonEl.classList.add('is-pressed');
+            };
+            const endHold = () => {
+                controls[controlKey] = false;
+                buttonEl.classList.remove('is-pressed');
+            };
+
+            buttonEl.addEventListener('mousedown', startHold);
+            buttonEl.addEventListener('touchstart', startHold, { passive: false });
+            buttonEl.addEventListener('mouseup', endHold);
+            buttonEl.addEventListener('mouseleave', endHold);
+            buttonEl.addEventListener('touchend', endHold);
+            buttonEl.addEventListener('touchcancel', endHold);
+        }
+
+        bindHoldControl(abbasLeftBtn, 'abbasLeft');
+        bindHoldControl(abbasRightBtn, 'abbasRight');
+        bindHoldControl(fatimaLeftBtn, 'fatimaLeft');
+        bindHoldControl(fatimaRightBtn, 'fatimaRight');
+
+        connectBtn.addEventListener('click', triggerConnectAction);
+        jumpBtn.addEventListener('click', triggerBothJump);
+        resetBtn.addEventListener('click', () => {
+            sfxStep();
+            resetScene();
+        });
+
+        // Clicking the JRPG dialog box cycles through the sweet pixel messages
+        jrpgDialogBox.addEventListener('click', advanceOrCycleDialog);
+
+        // Scanlines Toggle
+        scanlineToggle.addEventListener('click', () => {
+            scanlinesOn = !scanlinesOn;
+            scanlinesOverlay.style.opacity = scanlinesOn ? '1' : '0';
+            scanlineState.textContent = scanlinesOn ? 'ON' : 'OFF';
+            sfxStep();
+        });
+
+        // Custom Love Message Modal
+        editMsgBtn.addEventListener('click', () => {
+            customModal.classList.remove('hidden');
+            customModal.classList.add('flex');
+            customMsgInput.focus();
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            customModal.classList.add('hidden');
+            customModal.classList.remove('flex');
+        });
+
+        saveMsgBtn.addEventListener('click', () => {
+            const val = customMsgInput.value.trim();
+            if (val) {
+                customLoveMessage = val;
+                rebuildDialogMessages();
+                if (isConnected) {
+                    startDialogPage(1); // Immediately preview the updated custom message
+                }
+            }
+            customModal.classList.add('hidden');
+            customModal.classList.remove('flex');
+            sfxCoinHeart();
+        });
+
+        // Keyboard Controls:
+        // A / D -> Move Abbas | Left / Right Arrows -> Move Fatima
+        // Space / Enter -> Connect / Advance Dialog | W / Up Arrow -> Hop | R -> Reset
+        window.addEventListener('keydown', (e) => {
+            if (!customModal.classList.contains('hidden')) return;
+
+            if (e.code === 'KeyA') {
+                controls.abbasLeft = true;
+                abbasLeftBtn.classList.add('is-pressed');
+            } else if (e.code === 'KeyD') {
+                controls.abbasRight = true;
+                abbasRightBtn.classList.add('is-pressed');
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                controls.fatimaLeft = true;
+                fatimaLeftBtn.classList.add('is-pressed');
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                controls.fatimaRight = true;
+                fatimaRightBtn.classList.add('is-pressed');
+            } else if (e.code === 'Space' || e.code === 'Enter') {
+                e.preventDefault();
+                connectBtn.classList.add('is-pressed');
+                triggerConnectAction();
+            } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+                e.preventDefault();
+                jumpBtn.classList.add('is-pressed');
+                triggerBothJump();
+            } else if (e.code === 'KeyR') {
+                resetBtn.classList.add('is-pressed');
+                resetScene();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'KeyA') {
+                controls.abbasLeft = false;
+                abbasLeftBtn.classList.remove('is-pressed');
+            } else if (e.code === 'KeyD') {
+                controls.abbasRight = false;
+                abbasRightBtn.classList.remove('is-pressed');
+            } else if (e.code === 'ArrowLeft') {
+                controls.fatimaLeft = false;
+                fatimaLeftBtn.classList.remove('is-pressed');
+            } else if (e.code === 'ArrowRight') {
+                controls.fatimaRight = false;
+                fatimaRightBtn.classList.remove('is-pressed');
+            } else if (e.code === 'Space' || e.code === 'Enter') {
+                connectBtn.classList.remove('is-pressed');
+            } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+                jumpBtn.classList.remove('is-pressed');
+            } else if (e.code === 'KeyR') {
+                resetBtn.classList.remove('is-pressed');
+            }
+        });
+
+        // Start Loop on Window Load
+        window.onload = function () {
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
