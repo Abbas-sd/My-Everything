@@ -1,0 +1,282 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dots For My Love</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Parisienne&family=Quicksand:wght@500;700&display=swap">
+<style>
+/* Layout: one centered paper card with a pink border, dots and tiny words on it, a love note that appears below when finished. */
+:root{
+  --bg1:#fff3f6; --bg2:#ffdfe8;
+  --paper:#fffaf5; --edge:#f8b4c8;
+  --ink:#4a2433; --ink-soft:#8c5a6d;
+  --marker:#d8234b; --dot:#3a1d2a; --glow:#ff7a9c;
+  --btn:#e63e66; --btn-ink:#fff; --card-shadow:rgba(150,40,80,.22);
+  --f-script:'Parisienne','Snell Roundhand','Brush Script MT',cursive;
+  --f-hand:'Caveat','Segoe Print','Bradley Hand',cursive;
+  --f-ui:'Quicksand',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg1:#1f0e18; --bg2:#33132a;
+    --paper:#2f1624; --edge:#7d2f50;
+    --ink:#fbe3ea; --ink-soft:#d3a3b4;
+    --marker:#ff5c85; --dot:#f6d6e0; --glow:#ff8fb0;
+    --btn:#ff5c85; --btn-ink:#2a0b16; --card-shadow:rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg1:#1f0e18; --bg2:#33132a;
+  --paper:#2f1624; --edge:#7d2f50;
+  --ink:#fbe3ea; --ink-soft:#d3a3b4;
+  --marker:#ff5c85; --dot:#f6d6e0; --glow:#ff8fb0;
+  --btn:#ff5c85; --btn-ink:#2a0b16; --card-shadow:rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; color:var(--ink); font-family:var(--f-ui);
+  background:var(--bg1) linear-gradient(170deg,var(--bg1),var(--bg2)) fixed;
+  padding-block:clamp(18px,4vw,40px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  overflow-x:hidden;
+}
+.floaty{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.floaty svg{position:absolute;bottom:-60px;fill:var(--glow);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0) rotate(-8deg);opacity:0}10%{opacity:.35}90%{opacity:.25}100%{transform:translate(var(--sway),-115vh) rotate(10deg);opacity:0}}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px;align-items:stretch}
+header{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.eyebrow{font-family:var(--f-hand);font-size:clamp(20px,3.4vw,26px);color:var(--ink-soft);margin:0}
+h1{font-family:var(--f-script);font-weight:400;font-size:clamp(44px,9vw,76px);line-height:1.05;margin:0;color:var(--marker);text-wrap:balance}
+.how{max-width:46ch;margin:4px 0 0;font-size:clamp(14px,2.3vw,16px);line-height:1.55;color:var(--ink-soft);text-wrap:balance}
+.how b{color:var(--ink)}
+.progress{display:flex;align-items:center;gap:12px;max-width:520px;width:100%;margin:0 auto}
+.track{flex:1;height:10px;border-radius:99px;background:color-mix(in srgb,var(--edge) 45%,transparent);overflow:hidden}
+.fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--glow),var(--marker));transition:width .25s ease}
+.count{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-soft);min-width:84px;text-align:right}
+
+.card{
+  position:relative;border-radius:10px;background:var(--paper);overflow:hidden;
+  box-shadow:0 18px 40px -16px var(--card-shadow),0 2px 6px var(--card-shadow);
+  border-top:16px solid var(--edge);border-bottom:16px solid var(--edge);
+}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .35  0 0 0 0 .35  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+svg#art{display:block;width:100%;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;position:relative;outline:none}
+svg#art:focus-visible{outline:3px solid var(--glow);outline-offset:-3px}
+
+.dot{fill:var(--dot);transition:fill .2s}
+.dot.on{fill:var(--marker)}
+.num{font-family:var(--f-ui);font-weight:700;font-size:9px;fill:var(--ink-soft);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-linejoin:round;pointer-events:none}
+.num.on{fill:var(--marker)}
+.word{font-family:var(--f-hand);font-weight:700;font-size:21px;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round;pointer-events:none;transition:fill .3s}
+.word.on{fill:var(--marker)}
+.start{font-family:var(--f-script);font-size:26px;fill:var(--marker);text-anchor:middle;pointer-events:none}
+#ink{fill:none;stroke:var(--marker);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ring{fill:color-mix(in srgb,var(--glow) 35%,transparent);stroke:var(--glow);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes pulse{0%,100%{transform:scale(.7);opacity:1}50%{transform:scale(1.25);opacity:.7}}
+#tip{fill:var(--marker);pointer-events:none}
+
+.sentence{min-height:2.6em;margin:0;text-align:center;font-family:var(--f-script);font-size:clamp(24px,5vw,38px);line-height:1.25;color:var(--ink);text-wrap:balance}
+.sentence span{display:inline-block;margin-inline:.14em;animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.sentence span.last{color:var(--marker)}
+@keyframes pop{from{transform:translateY(8px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+.note{display:none;text-align:center;flex-direction:column;align-items:center;gap:10px;padding:26px clamp(16px,4vw,36px);border-radius:18px;background:color-mix(in srgb,var(--paper) 88%,var(--glow));box-shadow:0 10px 30px -14px var(--card-shadow);animation:pop .7s cubic-bezier(.3,1.4,.5,1) both}
+.note.show{display:flex}
+.note h2{font-family:var(--f-script);font-weight:400;font-size:clamp(46px,10vw,84px);line-height:1;margin:0;color:var(--marker)}
+.note p{margin:0;max-width:40ch;line-height:1.6;color:var(--ink);font-size:clamp(15px,2.5vw,18px);text-wrap:balance}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;font-size:15px;padding:11px 20px;border-radius:99px;border:2px solid var(--btn);cursor:pointer;background:var(--btn);color:var(--btn-ink);transition:transform .12s}
+button.ghost{background:transparent;color:var(--btn)}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.confetti{position:fixed;pointer-events:none;z-index:5;fill:var(--marker);will-change:transform,opacity}
+@media (prefers-reduced-motion:reduce){.floaty svg{animation:none;opacity:.15;bottom:auto}.ring{animation:none}.sentence span,.note{animation:none}}
+</style>
+
+<div class="floaty" id="floaty" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol></svg>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">a little something I made for you</p>
+    <h1>Connect the dots</h1>
+    <p <p class="how">لمسي النقطة <b>1</b>، واسحبي إصبعك للنقطة <b>2</b>، وبعدها <b>3</b>، <b>4</b> وكمّلي. بس النقطة اللي بتضوي هي اللي بتدلّك عالخطوة اللي بعدها، يعني ما فيكي تغلطي. خدي وقتك، وعلى مهلك. ❤️</p>
+  </header>
+  <div class="progress" aria-live="polite"><div class="track"><div class="fill" id="fill"></div></div><div class="count" id="count">0 / 0</div></div>
+
+  <div class="card" id="card">
+    <svg id="art" tabindex="0" role="img" aria-label="Connect the numbered dots in order. Press Enter to connect the next dot."></svg>
+  </div>
+
+  <p class="sentence" id="sentence" aria-live="polite"></p>
+
+  <section class="note" id="note">
+    <h2>I love you</h2>
+    <p id="noteText"></p>
+    <div class="actions"><button id="again" class="ghost">Draw it again</button></div>
+  </section>
+
+  <div class="actions" id="tools"><button class="ghost" id="restart">Start over</button></div>
+</div>
+
+<script>
+/* ===== Make it yours: change these ===== */
+const SENTENCE = "If you connect these dots slowly, you will see how much my heart loves you, my prettiest, my cutest love";
+const NOTE = "عملتيها... نقطة نقطة، وحدة ورا التانية، وبالترتيب. وهيك أنا بحبّك: على مهلك، بكل اهتمام، وكل يوم أكتر من اللي قبله.";
+const SPACING = 21;   // distance between dots (smaller = more dots)
+/* ======================================== */
+
+const PTS = [
+ [44,330],[62,296],[88,262],[116,196],[140,140],[158,124],[170,142],[172,215],[178,275],[198,312],[230,298],
+ [258,250],[282,165],[303,95],[326,62],[346,78],[344,140],[326,215],[308,275],[306,312],[326,328],[356,308],
+ [378,268],[402,238],[428,236],[445,262],[434,296],[406,308],[384,288],[386,256],[410,238],[440,232],[470,238],
+ [490,265],[508,306],[528,276],[556,258],
+ [584,254],[598,238],[578,224],[558,242],[560,282],[582,304],[610,296],[630,272],
+ [646,240],[664,236],[672,272],[690,302],[714,292],[734,246],[744,238],[738,282],[718,350],[694,408],[666,424],[650,408],[672,380],[716,356],[756,332],[786,310],
+ [808,268],[832,238],[858,236],[875,262],[864,296],[836,308],[814,288],[816,256],[840,238],[870,232],[900,238],
+ [914,262],[926,298],[952,310],[974,284],[986,244],[992,240],[996,272],[1010,304],[1040,306],[1066,276]
+];
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const svg=$('art'), card=$('card');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function toPath(p){let d=`M${p[0][0]},${p[0][1]}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
+  d+=` C${b[0]+(c[0]-a[0])/6},${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6},${c[1]-(e[1]-b[1])/6} ${c[0]},${c[1]}`}return d}
+const D=toPath(PTS);
+const geom=document.createElementNS(NS,'path');geom.setAttribute('d',D);
+const L=geom.getTotalLength();
+const N=Math.round(L/SPACING)+1;
+
+/* dots, evenly spaced along the stroke */
+const dots=[];
+for(let i=0;i<N;i++){const s=i*L/(N-1);const p=geom.getPointAtLength(s);const a=geom.getPointAtLength(Math.max(0,s-3)),b=geom.getPointAtLength(Math.min(L,s+3));
+  let tx=b.x-a.x,ty=b.y-a.y;const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;dots.push({x:p.x,y:p.y,s,nx:-ty,ny:tx})}
+/* dense samples to find free space for labels */
+const SAMP=[];for(let k=0;k<=900;k++){const s=k*L/900,p=geom.getPointAtLength(s);SAMP.push({x:p.x,y:p.y,s})}
+function clearance(x,y,s0,skip){let m=1e9;for(const q of SAMP){if(Math.abs(q.s-s0)<skip)continue;const d=Math.hypot(q.x-x,q.y-y);if(d<m)m=d}return m}
+
+/* numbers first, then each word goes to a free spot near its ideal position */
+const WORDS=SENTENCE.trim().split(/\s+/);
+const clean=w=>w.replace(/[^\p{L}\p{N}'’-]/gu,'')||w;
+const tw=t=>t.length*10.4+6;
+const rd=(px,py,cx,cy,hw,hh)=>Math.hypot(Math.max(Math.abs(px-cx)-hw,0),Math.max(Math.abs(py-cy)-hh,0));
+const numPos=[];
+dots.forEach(d=>{let best=null;
+  for(const sg of [-1,1]){const x=d.x+sg*d.nx*12,y=d.y+sg*d.ny*12;let sc=clearance(x,y,d.s,45);
+    for(const q of numPos)sc=Math.min(sc,Math.hypot(q.x-x,q.y-y)*1.4);
+    if(!best||sc>best.sc)best={x,y,sc}}
+  numPos.push(best)});
+const placed=[],wordAt=new Map();let prev=-1;
+WORDS.forEach((raw,k)=>{
+  const label=clean(raw),hw=tw(label)/2,hh=11;
+  const ideal=WORDS.length>1?Math.round(k*(N-1)/(WORDS.length-1)):0;
+  const lo=Math.max(prev+3,ideal-9),hi=Math.min(ideal+9,N-1-(WORDS.length-1-k)*3);
+  let best=null;
+  for(let i=Math.max(0,lo);i<=Math.max(lo,hi)&&i<N;i++){const d=dots[i];
+    for(const u of [[d.nx,d.ny],[-d.nx,-d.ny],[0,-1],[0,1]]){
+      const off=15+Math.abs(u[0])*hw+Math.abs(u[1])*hh,cx=d.x+u[0]*off,cy=d.y+u[1]*off;
+      let sc=1e9;
+      for(const q of SAMP)sc=Math.min(sc,rd(q.x,q.y,cx,cy,hw,hh));
+      for(const q of numPos)sc=Math.min(sc,rd(q.x,q.y,cx,cy,hw,hh)-5);
+      for(const r of placed){const g=rd(r.x,r.y,cx,cy,r.hw+hw,r.hh+hh);sc=Math.min(sc,g>0?g:-5)}
+      const f=Math.min(sc,16)-Math.abs(i-ideal)*.35;
+      if(!best||f>best.f)best={f,i,cx,cy}}}
+  prev=best.i;placed.push({x:best.cx,y:best.cy,hw,hh});wordAt.set(best.i,{raw,label,k,x:best.cx,y:best.cy,hw})});
+
+let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;const grow=(x,y,r=0)=>{minX=Math.min(minX,x-r);maxX=Math.max(maxX,x+r);minY=Math.min(minY,y-r);maxY=Math.max(maxY,y+r)};
+const gDots=document.createElementNS(NS,'g'),gTxt=document.createElementNS(NS,'g');
+const ink=document.createElementNS(NS,'path');ink.id='ink';ink.setAttribute('d',D);
+const dotEls=[],numEls=[],wordEls=new Map();
+dots.forEach((d,i)=>{
+  const c=document.createElementNS(NS,'circle');c.setAttribute('cx',d.x);c.setAttribute('cy',d.y);c.setAttribute('r',4.4);c.setAttribute('class','dot');gDots.appendChild(c);dotEls.push(c);
+  const n=numPos[i],t=document.createElementNS(NS,'text');t.setAttribute('class','num');t.setAttribute('x',n.x);t.setAttribute('y',n.y);t.textContent=i+1;gTxt.appendChild(t);numEls.push(t);
+  grow(d.x,d.y,12);
+  const w=wordAt.get(i);
+  if(w){const wt=document.createElementNS(NS,'text');wt.setAttribute('class','word');wt.setAttribute('x',w.x);wt.setAttribute('y',w.y);wt.textContent=w.label;gTxt.appendChild(wt);wordEls.set(i,wt);grow(w.x,w.y,Math.max(w.hw,12))}
+});
+// "start here" cue
+const cue=document.createElementNS(NS,'text');cue.setAttribute('class','start');cue.setAttribute('x',dots[0].x+6);cue.setAttribute('y',dots[0].y+44);cue.textContent='start here';gTxt.appendChild(cue);grow(dots[0].x,dots[0].y+50,30);
+const ring=document.createElementNS(NS,'circle');ring.setAttribute('class','ring');ring.setAttribute('r',11);
+const tip=document.createElementNS(NS,'use');tip.setAttribute('href','#heart');tip.id='tip';tip.setAttribute('width',18);tip.setAttribute('height',18);tip.style.display='none';
+svg.append(ink,gDots,ring,gTxt,tip);
+const MARGIN=34;
+const art={x:minX-MARGIN,y:minY-MARGIN,w:maxX-minX+2*MARGIN,h:maxY-minY+2*MARGIN};
+
+/* ===== state ===== */
+let next=0,drawn=0,target=0,done=false,last=null;
+ink.style.strokeDasharray=`0 ${L+20}`;
+
+function setProgress(){const c=next;$('fill').style.width=(c/N*100)+'%';$('count').textContent=`${c} / ${N}`}
+function place(){const d=dots[Math.min(next,N-1)];ring.setAttribute('cx',d.x);ring.setAttribute('cy',d.y);ring.style.display=done?'none':''}
+const sentenceEl=$('sentence');
+function connect(i){
+  if(i!==next||done)return;
+  dotEls[i].classList.add('on');numEls[i].classList.add('on');
+  const w=wordEls.get(i);if(w){w.classList.add('on');const info=wordAt.get(i);const sp=document.createElement('span');sp.textContent=info.raw;if(info.k===WORDS.length-1)sp.classList.add('last');sentenceEl.appendChild(sp)}
+  target=dots[i].s;next=i+1;
+  if(i===0){cue.style.display='none';tip.style.display=''}
+  try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}
+  setProgress();place();
+  if(next>=N){done=true;place();setTimeout(finish,reduce?0:700)}
+}
+function finish(){ $('noteText').textContent=NOTE;$('note').classList.add('show');$('tools').style.display='none';burst();setTimeout(()=>$('note').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'}),300)}
+function reset(){
+  next=0;drawn=0;target=0;done=false;last=null;
+  ink.style.strokeDasharray=`0 ${L+20}`;
+  dotEls.forEach(e=>e.classList.remove('on'));numEls.forEach(e=>e.classList.remove('on'));wordEls.forEach(e=>e.classList.remove('on'));
+  sentenceEl.textContent='';$('note').classList.remove('show');$('tools').style.display='';cue.style.display='';tip.style.display='none';
+  setProgress();place();window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+}
+$('restart').onclick=reset;$('again').onclick=reset;
+
+/* ===== pointer: only the glowing dot can connect ===== */
+function scale(){const m=svg.getScreenCTM();return m?m.a:1}
+function toScreen(d){const m=svg.getScreenCTM();return {x:m.a*d.x+m.e,y:m.d*d.y+m.f}}
+function segDist(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
+function advance(a,b){let g=0;while(!done&&g++<8){const r=Math.max(24,26*scale());if(segDist(toScreen(dots[next]),a,b)<=r)connect(next);else break}}
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);last={x:e.clientX,y:e.clientY};advance(last,last);e.preventDefault()});
+svg.addEventListener('pointermove',e=>{if(!last)return;const p={x:e.clientX,y:e.clientY};advance(last,p);last=p});
+['pointerup','pointercancel'].forEach(t=>svg.addEventListener(t,()=>{last=null}));
+svg.addEventListener('keydown',e=>{if(['Enter',' ','ArrowRight','ArrowDown'].includes(e.key)){connect(next);e.preventDefault()}});
+
+/* ===== camera: whole card on big screens, follows the next dot on phones ===== */
+let mode='fit',Z=.9,view={x:art.x,y:art.y,w:art.w,h:art.h};
+function layout(){const W=card.clientWidth,fit=W/art.w;
+  if(fit>=.72){mode='fit';svg.style.height=(art.h*fit)+'px'}
+  else{mode='follow';Z=Math.max(.85,Math.min(1.05,W/430));svg.style.height=Math.min(art.h*Z,Math.max(300,innerHeight*.58))+'px'}}
+function wanted(){
+  if(mode==='fit'||done)return {x:art.x,y:art.y,w:art.w,h:art.h};
+  const cw=svg.clientWidth,ch=svg.clientHeight,w=cw/Z,h=ch/Z,f=dots[Math.min(next,N-1)];
+  const cl=(v,a,b)=>b<a?(a+b)/2:Math.max(a,Math.min(b,v));
+  const cx=cl(f.x+w*.12,art.x+w/2,art.x+art.w-w/2),cy=cl(f.y,art.y+h/2,art.y+art.h-h/2);
+  return {x:cx-w/2,y:cy-h/2,w,h}}
+let tipT=0;
+function frame(){
+  const k=reduce?1:.14;
+  // ink grows smoothly toward the last connected dot
+  if(drawn<target){drawn=Math.min(target,drawn+Math.max(6,(target-drawn)*.25));ink.style.strokeDasharray=`${drawn} ${L+20}`}
+  if(tip.style.display!=='none'){const p=geom.getPointAtLength(Math.min(L,drawn));tip.setAttribute('x',p.x-9);tip.setAttribute('y',p.y-9)}
+  const t=wanted();for(const q of ['x','y','w','h'])view[q]+=(t[q]-view[q])*k;
+  svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);
+  requestAnimationFrame(frame)}
+addEventListener('resize',layout);layout();
+view=wanted();setProgress();place();requestAnimationFrame(frame);
+
+/* ===== hearts ===== */
+const fl=$('floaty');
+for(let i=0;i<14;i++){const s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');u.setAttribute('href','#heart');s.appendChild(u);
+  const z=14+Math.random()*26;s.setAttribute('width',z);s.setAttribute('height',z);s.style.left=(Math.random()*100)+'%';s.style.setProperty('--sway',((Math.random()-.5)*120)+'px');
+  s.style.animationDuration=(14+Math.random()*14)+'s';s.style.animationDelay=(-Math.random()*20)+'s';if(reduce)s.style.bottom=(Math.random()*90)+'%';fl.appendChild(s)}
+function burst(){if(reduce)return;
+  for(let i=0;i<46;i++){const s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');u.setAttribute('href','#heart');s.appendChild(u);s.setAttribute('class','confetti');
+    const z=12+Math.random()*22;s.setAttribute('width',z);s.setAttribute('height',z);const x=innerWidth/2,y=innerHeight*.55;s.style.left=x+'px';s.style.top=y+'px';
+    if(i%3===0)s.style.fill='var(--glow)';document.body.appendChild(s);
+    const a=Math.random()*Math.PI*2,v=120+Math.random()*Math.min(innerWidth,700)*.5;
+    s.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*v-z/2}px,${Math.sin(a)*v-120}px) rotate(${Math.random()*80-40}deg) scale(1)`,opacity:1,offset:.55},{transform:`translate(${Math.cos(a)*v*1.1}px,${Math.sin(a)*v+innerHeight*.5}px) rotate(${Math.random()*160-80}deg) scale(.8)`,opacity:0}],{duration:2200+Math.random()*1400,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>s.remove()}}
+</script>
+
+</body></html>
